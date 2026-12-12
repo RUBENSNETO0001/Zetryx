@@ -511,7 +511,6 @@
 #     port = int(os.environ.get('PORT', 5000))
 #     debug = os.environ.get('FLASK_DEBUG', 'False').lower() in ['true', '1', 't']
 #     app.run(host='0.0.0.0', port=port, debug=debug)
-
 import json
 import logging
 import os
@@ -636,7 +635,10 @@ def allowed_file(filename: str) -> bool:
 def allowed_content(file_stream, extension: str) -> bool:
     header = file_stream.read(2048)
     file_stream.seek(0)  
-    detected_mime = magic.from_buffer(header, mime=True)
+    try:
+        detected_mime = magic.from_string(header, mime=True)
+    except magic.PureError:
+        return False
     expected_mime = ALLOWED_MIME_TYPES.get(extension)
     return detected_mime == expected_mime
 
